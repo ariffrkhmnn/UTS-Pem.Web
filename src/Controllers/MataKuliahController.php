@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace UMM\Pemweb\Controllers;
 
 use PDOException;
+use UMM\Pemweb\Core\Auth;
 use UMM\Pemweb\Core\Controller;
+use UMM\Pemweb\Core\FileStorage;
 use UMM\Pemweb\Model\MataKuliah;
 use UMM\Pemweb\Repository\MataKuliahRepository;
 
@@ -14,6 +16,7 @@ class MataKuliahController extends Controller
 
     public function __construct()
     {
+        Auth::guardWeb(); // semua halaman Mata Kuliah butuh JWT valid
         $this->repo = new MataKuliahRepository(require BASE_PATH . '/src/config/koneksi.php');
     }
 
@@ -24,19 +27,27 @@ class MataKuliahController extends Controller
 
     public function tambah(): void
     {
-        $this->tampilForm(['kode' => '', 'nama' => '', 'sks' => ''], [], '/mata-kuliah/simpan', 'Tambah Mata Kuliah');
+        $this->tampilForm(['kode' => '', 'nama' => '', 'sks' => '', 'silabus' => null], [], '/mata-kuliah/simpan', 'Tambah Mata Kuliah');
     }
 
     public function simpan(): void
     {
         $data = $this->ambilInput();
         $errors = $this->validasi($data);
+        $silabus = null;
 
         if ($errors === []) {
+            [$silabus, $errBerkas] = FileStorage::simpan($_FILES['silabus'] ?? null, 'silabus');
+            if ($errBerkas !== null) {
+                $errors['silabus'] = $errBerkas;
+            }
+        }
+        if ($errors === []) {
             try {
-                $this->repo->save(new MataKuliah($data['kode'], $data['nama'], (int) $data['sks']));
+                $this->repo->save(new MataKuliah($data['kode'], $data['nama'], (int) $data['sks'], null, $silabus));
                 $this->redirect('/mata-kuliah', 'Mata kuliah berhasil ditambahkan.');
             } catch (PDOException $ex) {
+                FileStorage::hapus($silabus, 'silabus');
                 if ($ex->getCode() !== '23000') {
                     throw $ex;
                 }
@@ -60,12 +71,27 @@ class MataKuliahController extends Controller
         $id = (int) $this->input('id');
         $data = $this->ambilInput();
         $errors = $this->validasi($data);
+        $lama = $this->repo->find($id);
+        if ($lama === null) {
+            $this->redirect('/mata-kuliah', 'Data tidak ditemukan.', 'gagal');
+        }
+        $baru = null;
 
         if ($errors === []) {
+            [$baru, $errBerkas] = FileStorage::simpan($_FILES['silabus'] ?? null, 'silabus');
+            if ($errBerkas !== null) {
+                $errors['silabus'] = $errBerkas;
+            }
+        }
+        if ($errors === []) {
             try {
-                $this->repo->update(new MataKuliah($data['kode'], $data['nama'], (int) $data['sks'], $id));
+                $this->repo->update(new MataKuliah($data['kode'], $data['nama'], (int) $data['sks'], $id, $baru ?? $lama['silabus']));
+                if ($baru !== null) {
+                    FileStorage::hapus($lama['silabus'], 'silabus');
+                }
                 $this->redirect('/mata-kuliah', 'Mata kuliah berhasil diperbarui.');
             } catch (PDOException $ex) {
+                FileStorage::hapus($baru, 'silabus');
                 if ($ex->getCode() !== '23000') {
                     throw $ex;
                 }
@@ -73,12 +99,18 @@ class MataKuliahController extends Controller
             }
         }
         $data['id'] = $id;
+        $data['silabus'] = $lama['silabus'];
         $this->tampilForm($data, $errors, '/mata-kuliah/update', 'Edit Mata Kuliah', 422);
     }
 
     public function hapus(): void
     {
-        $this->repo->delete((int) $this->input('id'));
+        $id = (int) $this->input('id');
+        $lama = $this->repo->find($id);
+        $this->repo->delete($id);
+        if ($lama !== null) {
+            FileStorage::hapus($lama['silabus'], 'silabus');
+        }
         $this->redirect('/mata-kuliah', 'Mata kuliah berhasil dihapus.');
     }
 

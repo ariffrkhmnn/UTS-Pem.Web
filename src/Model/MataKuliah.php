@@ -10,6 +10,7 @@ class MataKuliah
         private string $nama,
         private int $sks,
         private ?int $id = null,
+        private ?string $silabus = null,
     ) {
     }
 
@@ -17,4 +18,5 @@ class MataKuliah
     public function kode(): string { return $this->kode; }
     public function nama(): string { return $this->nama; }
     public function sks(): int { return $this->sks; }
+    public function silabus(): ?string { return $this->silabus; }
 }
