@@ -11,6 +11,14 @@
     <strong>Pemweb MVC</strong>
     <a href="/mahasiswa">Mahasiswa</a>
     <a href="/mata-kuliah">Mata Kuliah</a>
+    <span class="spacer"></span>
+<?php if (\UMM\Pemweb\Core\Auth::user() !== null): ?>
+    <span class="user">&#128100; <?= e(\UMM\Pemweb\Core\Auth::user()['username']) ?></span>
+    <form class="inline" method="post" action="/logout"><button class="btn abu" type="submit">Logout</button></form>
+<?php else: ?>
+    <a href="/login">Login</a>
+    <a href="/register">Daftar</a>
+<?php endif; ?>
 </nav>
 <main>
 <?php if (!empty($_SESSION['flash'])): ?>

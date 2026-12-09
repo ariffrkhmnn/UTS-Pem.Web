@@ -18,3 +18,13 @@ input{width:100%;padding:8px;margin-top:4px;border:1px solid #bbb;border-radius:
 .alert{padding:10px 14px;border-radius:4px;margin-bottom:12px}
 .alert.sukses{background:#e3f4e6;color:#1b5e20}.alert.gagal{background:#fde7e7;color:#b3261e}
 footer{text-align:center;color:#777;font-size:13px;padding:16px}
+
+/* ---- Minggu 12: auth, upload ---- */
+nav .spacer { flex: 1; }
+nav .user { color: #fff; margin-right: .5rem; }
+nav form.inline { display: inline; margin: 0; }
+img.thumb { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
+form img.thumb { width: 96px; height: 96px; margin: .4rem 0; }
+.muted { color: #999; }
+small { display: block; color: #666; margin: .2rem 0; }
+input[type=file] { padding: .35rem 0; }
