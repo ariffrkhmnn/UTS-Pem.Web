@@ -24,16 +24,17 @@ class MataKuliahRepository
         return $st->fetch() ?: null;
     }
 
-    public function save(MataKuliah $mk): void
+    public function save(MataKuliah $mk): int
     {
-        $st = $this->pdo->prepare('INSERT INTO mata_kuliah (kode, nama, sks) VALUES (:kode, :nama, :sks)');
-        $st->execute(['kode' => $mk->kode(), 'nama' => $mk->nama(), 'sks' => $mk->sks()]);
+        $st = $this->pdo->prepare('INSERT INTO mata_kuliah (kode, nama, sks, silabus) VALUES (:kode, :nama, :sks, :silabus)');
+        $st->execute(['kode' => $mk->kode(), 'nama' => $mk->nama(), 'sks' => $mk->sks(), 'silabus' => $mk->silabus()]);
+        return (int) $this->pdo->lastInsertId();
     }
 
     public function update(MataKuliah $mk): void
     {
-        $st = $this->pdo->prepare('UPDATE mata_kuliah SET kode = :kode, nama = :nama, sks = :sks WHERE id = :id');
-        $st->execute(['kode' => $mk->kode(), 'nama' => $mk->nama(), 'sks' => $mk->sks(), 'id' => $mk->id()]);
+        $st = $this->pdo->prepare('UPDATE mata_kuliah SET kode = :kode, nama = :nama, sks = :sks, silabus = :silabus WHERE id = :id');
+        $st->execute(['kode' => $mk->kode(), 'nama' => $mk->nama(), 'sks' => $mk->sks(), 'silabus' => $mk->silabus(), 'id' => $mk->id()]);
     }
 
     public function delete(int $id): void
