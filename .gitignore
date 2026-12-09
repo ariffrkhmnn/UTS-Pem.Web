@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 /vendor/
 .env
 .idea/
 .vscode/
 *.log
+=======
+.flyenv
+>>>>>>> dev-adi
